@@ -115,6 +115,7 @@ const { score, findings } = lintTools(tools); // tools from tools/list
 | `unbounded-string-param` | medium | `path`, `command`, `url`, `sql`-style params with no `enum`, `pattern` or `maxLength` |
 | `missing-description` | medium | no description |
 | `no-input-schema` | medium | no `inputSchema` |
+| `odd-tool-name` | low | a tool name with a slash, backslash, whitespace, or non-ASCII text that may not be portable across clients |
 | `duplicate-name` | medium | the same tool name defined twice |
 | `short-description` | low | under 20 characters |
 | `description-too-long` | low | over 1500 characters |

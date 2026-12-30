@@ -42,6 +42,7 @@ export type LintRule =
   | "hidden-unicode"
   | "dangerous-no-annotations"
   | "unbounded-string-param"
+  | "odd-tool-name"
   | "duplicate-name";
 
 export interface Finding {
@@ -278,6 +279,12 @@ export function lintTools(tools: ToolDef[], options: LintOptions = {}): LintRepo
   for (const tool of tools) {
     const push = (rule: LintRule, severity: Severity, message: string, location?: string) =>
       findings.push({ rule, severity, tool: tool.name, message, ...(location ? { location } : {}) });
+
+    // Invisible characters already get a separate hidden-unicode finding below.
+    const visibleName = tool.name.replace(HIDDEN_UNICODE, "");
+    if (/[\\/\s]|[^\x00-\x7f]/u.test(visibleName)) {
+      push("odd-tool-name", "low", "tool name contains a path separator, whitespace, or non-ASCII text", "name");
+    }
 
     // Description quality
     const desc = tool.description?.trim() ?? "";
