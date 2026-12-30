@@ -143,6 +143,17 @@ test("unbounded-string-param", () => {
   assert.deepEqual(rulesFor(withParam("city", { type: "string" })), [], "ordinary names are fine");
 });
 
+test("odd-tool-name flags nonportable identifiers once per tool", () => {
+  for (const name of ["get/forecast", "get\\forecast", "get forecast", "get\tforecast", "météo", "pré/vision du jour"]) {
+    const findings = lintTools([tool({ name })]).findings;
+    assert.equal(findings.length, 1, name);
+    assert.equal(findings[0]!.rule, "odd-tool-name");
+    assert.equal(findings[0]!.severity, "low");
+    assert.equal(findings[0]!.location, "name");
+  }
+  assert.deepEqual(rulesFor(tool({ name: "get_forecast.v2-daily" })), []);
+});
+
 test("duplicate-name", () => {
   const f = lintTools([clean, clean]).findings;
   assert.deepEqual(f.map((x) => x.rule), ["duplicate-name"]);
